@@ -5,7 +5,7 @@ Symlinked into `~/.claude/skills/` so they load in every project.
 
 | Skill | What it is |
 |---|---|
-| `data-engineering` | Principles-first pipeline design, modeling, quality, performance. Tool-agnostic. |
+| `data-engineering` | Principles-first pipeline design, modeling, quality, performance, and how to store changing decisions. One file covers BigQuery + dbt; the rest is tool-agnostic. |
 | `ontology-generation` | Domain ontologies and multi-taxonomy crosswalks — objects/links, facets, identity bindings. |
 | `shipyard` | Decomposing a large refactor into parallel git-worktree drydocks against versioned contracts. |
 | `user-audit` | Investigating why a Crush user is in review/banned — evidence gathering and false-positive judgement. |
