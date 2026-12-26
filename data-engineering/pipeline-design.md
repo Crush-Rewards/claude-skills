@@ -9,15 +9,17 @@ How to make data pipelines reliable and recoverable.
 
 ## Principles
 
-**Idempotency** — Every step safe to re-run. Same input, same result, no duplicates. Use upserts (INSERT ON CONFLICT), deterministic IDs (hash of natural key + date), or delete-and-replace within a time window.
+**Idempotency** — Every step safe to re-run. Same input, same result, no duplicates. Use upserts (INSERT ON CONFLICT, which needs a unique key and no duplicates within the batch), deterministic IDs (hash of natural key + date), or delete-and-replace a time window in one transaction. Model calls are not repeatable: save their output and read it back.
 
 **Failure isolation** — A failure in step N must not corrupt step N-1's output. Each step should land data in a consistent state before the next step begins. If step 3 fails, steps 1-2's data is still valid and usable.
 
-**Backfill capability** — Every pipeline accepts a date range parameter. When you fix a bug in transformation logic, you need to reprocess historical data. Design for this from day one — retrofitting backfill is painful.
+**Backfill capability** — Every transform accepts a date range and reruns from stored raw data. Extraction often can't: yesterday's web page or live price is gone, so store what you fetched. When you fix a bug in transformation logic, you need to reprocess historical data. Design for this from day one — retrofitting backfill is painful.
 
 **Retry with backoff** — Transient failures (API timeouts, connection drops) retry automatically with exponential backoff. Permanent failures (schema changes, auth revoked) alert and stop. Distinguish between the two explicitly.
 
 **Observability** — Log what was processed: record count, time elapsed, source identifier. Not just errors — silence is the hardest failure to debug. A pipeline that "ran successfully" but processed 0 rows is a failure.
+
+**Build, check, then publish** — Build to a staging table, test it, and only then replace what consumers read, in one step: a transaction in Postgres, a single write job in BigQuery. When a check fails, yesterday's data stays up.
 
 **Separation of concerns** — Extract, transform, and load as distinct steps. Even in a simple script, don't mix "fetch from API" with "normalize data" with "write to database." Each step should be independently testable and replaceable.
 
